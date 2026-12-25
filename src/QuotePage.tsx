@@ -255,8 +255,8 @@ export default function QuotePage() {
     const dy = (e.clientY - last.y) / scale;
     avatarDragRef.current = { x: e.clientX, y: e.clientY };
     setAvatarPos((p) => ({
-      x: clamp(p.x - (dx / size.avatar) * 100),
-      y: clamp(p.y - (dy / size.avatar) * 100),
+      x: clamp(p.x + (dx / size.avatar) * 100),
+      y: clamp(p.y + (dy / size.avatar) * 100),
     }));
   };
 
@@ -294,8 +294,7 @@ export default function QuotePage() {
             width: '100%',
             height: '100%',
             objectFit: 'cover',
-            objectPosition: `${avatarPos.x}% ${avatarPos.y}%`,
-            transform: `scale(${avatarZoom / 100})`,
+            transform: `translate(${avatarPos.x - 50}%, ${avatarPos.y - 50}%) scale(${avatarZoom / 100})`,
             transformOrigin: 'center center',
           }}
         />
@@ -475,11 +474,6 @@ export default function QuotePage() {
           <button type="button" onClick={() => avatarInputRef.current?.click()} className={`${btn} bg-card hover:bg-secondary`}>
             <ImageIcon size={16} /> [{t('btn.chooseAvatar')}]
           </button>
-          {avatar && (
-            <button type="button" onClick={() => setAvatar('')} className={`${btn} bg-card hover:bg-secondary`}>
-              <ArrowCounterClockwise size={15} /> {t('btn.resetAvatar')}
-            </button>
-          )}
           {exportButton('max-lg:!hidden')}
         </div>
       </div>
@@ -714,6 +708,7 @@ export default function QuotePage() {
           <Slider label={t('slider.zoom')} unit="%" min={50} max={300} value={bg.zoom} onChange={(zoom) => setBg((b) => ({ ...b, zoom }))} />
           <Slider label={t('slider.x')} min={0} max={100} value={bg.x} onChange={(x) => setBg((b) => ({ ...b, x }))} />
           <Slider label={t('slider.y')} min={0} max={100} value={bg.y} onChange={(y) => setBg((b) => ({ ...b, y }))} />
+          <hr className="border-border" />
           <Slider label={t('slider.avatar')} unit="px" min={64} max={240} value={size.avatar} onChange={(avatar) => setSize((s) => ({ ...s, avatar }))} />
           <Slider label={t('slider.avatarZoom')} unit="%" min={50} max={300} value={avatarZoom} onChange={setAvatarZoom} />
           <Slider label={t('slider.avatarX')} min={0} max={100} value={avatarPos.x} onChange={(x) => setAvatarPos((p) => ({ ...p, x }))} />
@@ -723,8 +718,8 @@ export default function QuotePage() {
         <Group title={t('group.colors')}>
           <ColorPicker label={t('field.bgColor')} value={fill} onChange={setFill} />
           <ColorPicker label={t('field.avatarBg')} value={avatarBg} onChange={setAvatarBg} />
-          <ColorPicker label={t('field.borderColor')} value={borderColor} onChange={setBorderColor} />
           <ColorPicker label={t('field.outlineColor')} value={outlineColor} onChange={setOutlineColor} />
+          <ColorPicker label={t('field.borderColor')} value={borderColor} onChange={setBorderColor} />
         </Group>
 
         <Group title={t('group.size')}>
