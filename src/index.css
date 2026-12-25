@@ -1,0 +1,142 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --background: #000000;
+  --card: #000000;
+  --foreground: #ebe3d7;
+  --border: #2c2c2c;
+  --accent: #d5c8be;
+  --accent-foreground: #363636;
+  --primary: #363636;
+  --primary-foreground: #d5c8be;
+  --secondary: #222222;
+  --muted: #1c1c1c;
+  --muted-foreground: #908a81;
+  --radius: 0px;
+  --font-sans: 'Datatype Variable', monospace;
+  --font-mono: 'Datatype Variable', monospace;
+}
+
+/* Desktop: scale the whole UI up (everything is rem-based). Tune this one number. */
+@media (min-width: 1024px) {
+  html {
+    font-size: 110%;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  border-radius: 0 !important;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), monospace;
+  font-size: 1.05rem;
+  line-height: 1.35;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: grayscale;
+  image-rendering: pixelated;
+  letter-spacing: 0.02em;
+  position: relative;
+}
+
+/* Base link and text rules */
+a, button, input, textarea, select {
+  font-family: inherit;
+  border-radius: 0 !important;
+}
+
+/* Retro Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--card);
+  border-left: 1px solid var(--muted);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--muted);
+  border: 1px solid var(--border);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border);
+}
+
+/* Sonner Game HUD Status Bar */
+[data-sonner-toaster] {
+  font-family: var(--font-sans), monospace !important;
+}
+
+[data-sonner-toaster][data-x-position='center'] {
+  left: max(0.8rem, env(safe-area-inset-left)) !important;
+  right: max(0.8rem, env(safe-area-inset-right)) !important;
+  width: auto !important;
+  max-width: 56rem !important;
+  margin: 0 auto !important;
+  transform: none !important;
+  bottom: calc(2.85rem + env(safe-area-inset-bottom)) !important;
+}
+
+[data-sonner-toast] {
+  width: 100% !important;
+  border-radius: 0 !important;
+  background-color: color-mix(in srgb, var(--card) 88%, transparent) !important;
+  border: 1px solid var(--border) !important;
+  border-bottom: 2px solid var(--border) !important;
+  color: var(--foreground) !important;
+  box-shadow: 0 -2px 0 #000000 !important;
+  padding: 0.5rem 1rem !important;
+  font-size: 0.85rem !important;
+  line-height: 1.2 !important;
+}
+
+[data-sonner-toast] [data-title]::before {
+  content: '> ';
+  color: var(--accent);
+  font-weight: bold;
+}
+
+
+/* Slightly smaller base font size on wider screens */
+@media (min-width: 768px) {
+  html {
+    font-size: 14px;
+  }
+}
+
+/* Compact Sonner toast & mobile-top / desktop-bottom positioning */
+[data-sonner-toaster] [data-sonner-toast] {
+  padding: 6px 12px !important;
+  min-height: 0 !important;
+  font-size: 12px !important;
+}
+
+@media (min-width: 640px) {
+  [data-sonner-toaster] {
+    bottom: 12px !important;
+  }
+}
+
+@media (max-width: 639px) {
+  [data-sonner-toaster] {
+    top: 12px !important;
+    bottom: auto !important;
+  }
+}
+
+/* Di layar kecil, wadah toast membentang setinggi layar dan menghalangi ketukan */
+[data-sonner-toaster] { pointer-events: none; }
+[data-sonner-toast] { pointer-events: auto; }
