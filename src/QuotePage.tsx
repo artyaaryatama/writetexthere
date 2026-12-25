@@ -112,12 +112,12 @@ const RATIOS = {
 
 const BOX = { border: '3px solid #fff', outline: '3px solid #000' } as const;
 const btn =
-  'inline-flex items-center justify-center gap-2 px-3 py-2 border border-border text-sm font-bold transition-none';
+  'inline-flex items-center justify-center gap-2 px-2.5 py-1.5 md:px-3 md:py-2 border border-border text-sm font-bold transition-none';
 const chip = (active: boolean) => `${btn} ${active ? 'bg-accent text-accent-foreground' : 'bg-card hover:bg-secondary'}`;
 
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="border border-border bg-card p-4 space-y-3">
+    <section className="break-inside-avoid border border-border bg-card p-3 md:p-4 space-y-3">
       <h2 className="m-0 text-base font-bold text-foreground">{title}</h2>
       {children}
     </section>
@@ -138,7 +138,7 @@ function Slider(props: {
       <input
         type="range" min={props.min} max={props.max} value={props.value}
         onChange={(e) => props.onChange(Number(e.target.value))}
-        className="block w-full h-6 cursor-pointer accent-[#db2777]"
+        className="block w-full h-[24px] cursor-pointer accent-[#db2777]"
       />
     </label>
   );
@@ -211,7 +211,7 @@ export default function QuotePage() {
   useEffect(() => {
     const el = frameRef.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => setScale(Math.min(el.clientWidth / W, (window.innerHeight * 0.7) / H)));
+    const ro = new ResizeObserver(() => setScale(Math.min(el.clientWidth / W, (window.innerHeight * (window.matchMedia('(min-width: 1024px)').matches ? 0.65 : 0.34)) / H)));
     ro.observe(el);
     return () => ro.disconnect();
   }, [W, H]);
@@ -378,20 +378,24 @@ export default function QuotePage() {
     }
   };
 
+  const exportButton = (className: string) => (
+    <button type="button" onClick={handleExportPNG} disabled={exporting} className={`${btn} ${className} bg-primary text-primary-foreground hover:brightness-125 disabled:opacity-50`}>
+            <DownloadSimple size={16} weight="bold" />
+            {exporting ? t('btn.exporting') : `[${t('btn.export')}]`}
+          </button>
+  );
+
   return (
     <div className="w-full min-h-screen flex flex-col py-4 sm:py-6 gap-4 font-mono select-none">
       <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
       <input ref={avatarInputRef} type="file" accept="image/*" onChange={handleAvatarChange} className="hidden" />
 
-      <header className="grid grid-cols-1 md:grid-cols-3 items-center gap-4">
-        <div className="md:col-span-2 flex items-center justify-center md:justify-start gap-3">
-          <img src="/icon.png" alt="Logo writetexthere" className="w-12 h-12 border border-border" />
+      <header className="flex items-center justify-center lg:justify-start gap-3">
+          <img src="/icon.png" alt="Logo writetexthere" className="w-10 h-10 md:w-12 md:h-12 border border-border" />
           <h1 className="m-0 text-2xl font-bold">writetexthere</h1>
-        </div>
-        <Footer />
       </header>
 
-      <div className="w-full flex items-center justify-center md:justify-between gap-3 flex-wrap">
+      <div className="w-full flex items-center justify-center lg:justify-between gap-2 flex-wrap">
         <button type="button" onClick={() => setLocale(locale === 'en' ? 'id' : 'en')} title={t('nav.language')} className={`${btn} bg-card hover:bg-secondary`}>
           <Globe size={16} /> {locale.toUpperCase()}
         </button>
@@ -412,16 +416,15 @@ export default function QuotePage() {
               <ArrowCounterClockwise size={15} /> {t('btn.resetAvatar')}
             </button>
           )}
-          <button type="button" onClick={handleExportPNG} disabled={exporting} className={`${btn} bg-primary text-primary-foreground hover:brightness-125 disabled:opacity-50`}>
-            <DownloadSimple size={16} weight="bold" />
-            {exporting ? t('btn.exporting') : `[${t('btn.export')}]`}
-          </button>
+          {exportButton('max-lg:!hidden')}
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px] items-start">
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start">
       {/* Preview */}
-      <div ref={frameRef} className="w-full min-w-0 flex justify-center lg:sticky lg:top-3">
+      <div className="contents lg:flex lg:flex-col lg:gap-4 lg:sticky lg:top-3 lg:min-w-0">
+      <div className="sticky top-0 z-20 flex flex-col gap-2 bg-background py-2 border-b border-border lg:static lg:border-0 lg:py-0">
+      <div ref={frameRef} className="w-full min-w-0 flex justify-center">
         <div style={{ width: W * scale, height: H * scale, overflow: 'hidden' }}>
           <div style={{ width: W, height: H, transform: `scale(${scale})`, transformOrigin: 'top left' }}>
             <div
@@ -572,7 +575,13 @@ export default function QuotePage() {
           </div>
         </div>
       </div>
-      <div className="w-full min-w-0 space-y-4">
+      {exportButton('w-full lg:hidden')}
+      </div>
+      <div className="order-last lg:order-none">
+        <Footer />
+      </div>
+      </div>
+      <div className="w-full min-w-0 space-y-4 lg:space-y-0 lg:columns-2 lg:gap-4 lg:[&>section]:!mb-3">
         <Group title={t('group.content')}>
           <label className="block space-y-1 text-sm">
             <span>{t('field.username')}</span>

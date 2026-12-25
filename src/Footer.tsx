@@ -13,7 +13,7 @@ function Ext({ href, children }: { href: string; children: string }) {
 export default function Footer() {
   const { t } = useI18n();
   return (
-    <div className="space-y-1 text-sm leading-snug text-muted-foreground text-center md:text-left">
+    <div className="space-y-1 text-sm leading-snug text-muted-foreground text-center lg:text-left">
       <p>
         {t('footer.about')} {t('footer.feedback')} <Ext href="https://tally.so/r/KpMjNX">{t('footer.share')}</Ext>.
       </p>

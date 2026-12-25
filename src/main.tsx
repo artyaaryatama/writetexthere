@@ -9,7 +9,7 @@ import QuotePage from './QuotePage';
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <I18nProvider>
-      <div className="w-full max-w-4xl px-3 sm:px-6 flex flex-col min-h-screen">
+      <div className="w-full px-3 sm:px-6 lg:px-8 flex flex-col min-h-screen">
         <main className="flex-1 w-full min-w-0 flex flex-col">
           <QuotePage />
         </main>

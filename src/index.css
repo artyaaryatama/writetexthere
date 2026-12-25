@@ -21,10 +21,8 @@
   --font-mono: 'Datatype Variable', monospace;
 }
 
-/* Desktop: seluruh UI 2px lebih kecil (semua ukuran berbasis rem) */
-@media (min-width: 768px) {
-  html { font-size: 14px; }
-}
+/* Seluruh UI 2px lebih kecil (semua ukuran berbasis rem) */
+html { font-size: 14px; }
 
 
 * {
