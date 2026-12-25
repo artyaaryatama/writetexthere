@@ -12,6 +12,7 @@ import { formatCardTime, nowInputValue } from './date';
 import Footer from './Footer';
 import { useI18n } from './i18n';
 import { loadText, saveText } from './storage';
+import { ColorPicker } from './ColorPicker';
 
 // html-to-image serializes the DOM to an SVG <foreignObject> before
 // rasterizing it. It can't resolve modern CSS color functions
@@ -194,9 +195,14 @@ export default function QuotePage() {
   const [avatarLayout, setAvatarLayout] = useState<'top-right' | 'left-tall' | 'left-no-name' | 'right-tall' | 'top-center'>('top-right');
   const [show, setShow] = useState({ avatar: true, name: true, time: true });
   const [size, setSize] = useState({ text: 28, avatar: 128, time: 18 });
+  const [avatarZoom, setAvatarZoom] = useState(100);
   const [bg, setBg] = useState({ zoom: 100, x: 50, y: 50 });
   const [fill, setFill] = useState('#000000');
+  const [avatarBg, setAvatarBg] = useState('#000000');
+  const [borderColor, setBorderColor] = useState('#ffffff');
+  const [outlineColor, setOutlineColor] = useState('#000000');
   const [boxOpacity, setBoxOpacity] = useState(92);
+  const boxStyle = { border: `3px solid ${borderColor}`, outline: `3px solid ${outlineColor}` };
   const [scale, setScale] = useState(1);
   const [natural, setNatural] = useState({ w: 0, h: 0 });
 
@@ -463,17 +469,19 @@ export default function QuotePage() {
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12, marginBottom: 10 }}>
                       <div style={{ minWidth: 0 }}>
                         {show.name && (
-                          <div style={{ ...BOX, background: `rgba(0,0,0,${boxOpacity / 100})`, padding: '6px 16px', fontSize: size.text, lineHeight: 1.2, overflowWrap: 'anywhere' }}>
+                          <div style={{ ...boxStyle, background: `rgba(0,0,0,${boxOpacity / 100})`, padding: '6px 16px', fontSize: size.text, lineHeight: 1.2, overflowWrap: 'anywhere' }}>
                             {author}
                           </div>
                         )}
                       </div>
                       {show.avatar && avatar && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={avatar} alt={author} draggable={false} style={{ ...BOX, width: size.avatar, height: size.avatar, flexShrink: 0, objectFit: 'cover', background: '#000' }} />
+                        <div style={{ ...boxStyle, width: size.avatar, height: size.avatar, flexShrink: 0, overflow: 'hidden', background: avatarBg }}>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={avatar} alt={author} draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${avatarZoom / 100})`, transformOrigin: 'center center' }} />
+                        </div>
                       )}
                     </div>
-                    <div style={{ ...BOX, background: `rgba(0,0,0,${boxOpacity / 100})`, minHeight: 112, padding: '14px 18px 10px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8 }}>
+                    <div style={{ ...boxStyle, background: `rgba(0,0,0,${boxOpacity / 100})`, minHeight: 112, padding: '14px 18px 10px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8 }}>
                       <p style={{ margin: 0, fontSize: size.text, lineHeight: 1.3, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
                         {customText || '...'}
                       </p>
@@ -487,16 +495,18 @@ export default function QuotePage() {
                 {avatarLayout === 'left-tall' && (
                   <div style={{ display: 'flex', alignItems: 'stretch', gap: 12 }}>
                     {show.avatar && avatar && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={avatar} alt={author} draggable={false} style={{ ...BOX, width: size.avatar, minHeight: size.avatar, flexShrink: 0, objectFit: 'cover', background: '#000' }} />
+                      <div style={{ ...boxStyle, width: size.avatar, minHeight: size.avatar, flexShrink: 0, overflow: 'hidden', background: avatarBg }}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={avatar} alt={author} draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${avatarZoom / 100})`, transformOrigin: 'center center' }} />
+                      </div>
                     )}
                     <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
                       {show.name && (
-                        <div style={{ ...BOX, alignSelf: 'flex-start', maxWidth: '100%', background: `rgba(0,0,0,${boxOpacity / 100})`, padding: '6px 16px', fontSize: size.text, lineHeight: 1.2, overflowWrap: 'anywhere' }}>
+                        <div style={{ ...boxStyle, alignSelf: 'flex-start', maxWidth: '100%', background: `rgba(0,0,0,${boxOpacity / 100})`, padding: '6px 16px', fontSize: size.text, lineHeight: 1.2, overflowWrap: 'anywhere' }}>
                           {author}
                         </div>
                       )}
-                      <div style={{ ...BOX, flex: 1, background: `rgba(0,0,0,${boxOpacity / 100})`, minHeight: 112, padding: '14px 18px 10px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8 }}>
+                      <div style={{ ...boxStyle, flex: 1, background: `rgba(0,0,0,${boxOpacity / 100})`, minHeight: 112, padding: '14px 18px 10px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8 }}>
                         <p style={{ margin: 0, fontSize: size.text, lineHeight: 1.3, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
                           {customText || '...'}
                         </p>
@@ -511,10 +521,12 @@ export default function QuotePage() {
                 {avatarLayout === 'left-no-name' && (
                   <div style={{ display: 'flex', alignItems: 'flex-end', gap: 12 }}>
                     {show.avatar && avatar && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={avatar} alt={author} draggable={false} style={{ ...BOX, width: size.avatar, height: size.avatar, flexShrink: 0, objectFit: 'cover', background: '#000' }} />
+                      <div style={{ ...boxStyle, width: size.avatar, height: size.avatar, flexShrink: 0, overflow: 'hidden', background: avatarBg }}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={avatar} alt={author} draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${avatarZoom / 100})`, transformOrigin: 'center center' }} />
+                      </div>
                     )}
-                    <div style={{ ...BOX, flex: 1, minWidth: 0, background: `rgba(0,0,0,${boxOpacity / 100})`, minHeight: 112, padding: '14px 18px 10px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8 }}>
+                    <div style={{ ...boxStyle, flex: 1, minWidth: 0, background: `rgba(0,0,0,${boxOpacity / 100})`, minHeight: 112, padding: '14px 18px 10px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8 }}>
                       <p style={{ margin: 0, fontSize: size.text, lineHeight: 1.3, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
                         {customText || '...'}
                       </p>
@@ -529,11 +541,11 @@ export default function QuotePage() {
                   <div style={{ display: 'flex', alignItems: 'stretch', gap: 12 }}>
                     <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
                       {show.name && (
-                        <div style={{ ...BOX, alignSelf: 'flex-start', maxWidth: '100%', background: `rgba(0,0,0,${boxOpacity / 100})`, padding: '6px 16px', fontSize: size.text, lineHeight: 1.2, overflowWrap: 'anywhere' }}>
+                        <div style={{ ...boxStyle, alignSelf: 'flex-start', maxWidth: '100%', background: `rgba(0,0,0,${boxOpacity / 100})`, padding: '6px 16px', fontSize: size.text, lineHeight: 1.2, overflowWrap: 'anywhere' }}>
                           {author}
                         </div>
                       )}
-                      <div style={{ ...BOX, flex: 1, background: `rgba(0,0,0,${boxOpacity / 100})`, minHeight: 112, padding: '14px 18px 10px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8 }}>
+                      <div style={{ ...boxStyle, flex: 1, background: `rgba(0,0,0,${boxOpacity / 100})`, minHeight: 112, padding: '14px 18px 10px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8 }}>
                         <p style={{ margin: 0, fontSize: size.text, lineHeight: 1.3, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
                           {customText || '...'}
                         </p>
@@ -543,8 +555,10 @@ export default function QuotePage() {
                       </div>
                     </div>
                     {show.avatar && avatar && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={avatar} alt={author} draggable={false} style={{ ...BOX, width: size.avatar, minHeight: size.avatar, flexShrink: 0, objectFit: 'cover', background: '#000' }} />
+                      <div style={{ ...boxStyle, width: size.avatar, minHeight: size.avatar, flexShrink: 0, overflow: 'hidden', background: avatarBg }}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={avatar} alt={author} draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${avatarZoom / 100})`, transformOrigin: 'center center' }} />
+                      </div>
                     )}
                   </div>
                 )}
@@ -552,15 +566,17 @@ export default function QuotePage() {
                 {avatarLayout === 'top-center' && (
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
                     {show.avatar && avatar && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={avatar} alt={author} draggable={false} style={{ ...BOX, width: size.avatar, height: size.avatar, borderRadius: '9999px', flexShrink: 0, objectFit: 'cover', background: '#000' }} />
+                      <div style={{ ...boxStyle, width: size.avatar, height: size.avatar, borderRadius: '9999px', flexShrink: 0, overflow: 'hidden', background: avatarBg }}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={avatar} alt={author} draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${avatarZoom / 100})`, transformOrigin: 'center center' }} />
+                      </div>
                     )}
                     {show.name && (
-                      <div style={{ ...BOX, maxWidth: '100%', background: `rgba(0,0,0,${boxOpacity / 100})`, padding: '6px 16px', fontSize: size.text, lineHeight: 1.2, overflowWrap: 'anywhere', textAlign: 'center' }}>
+                      <div style={{ ...boxStyle, maxWidth: '100%', background: `rgba(0,0,0,${boxOpacity / 100})`, padding: '6px 16px', fontSize: size.text, lineHeight: 1.2, overflowWrap: 'anywhere', textAlign: 'center' }}>
                         {author}
                       </div>
                     )}
-                    <div style={{ ...BOX, width: '100%', background: `rgba(0,0,0,${boxOpacity / 100})`, minHeight: 112, padding: '14px 18px 10px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8 }}>
+                    <div style={{ ...boxStyle, width: '100%', background: `rgba(0,0,0,${boxOpacity / 100})`, minHeight: 112, padding: '14px 18px 10px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8 }}>
                       <p style={{ margin: 0, fontSize: size.text, lineHeight: 1.3, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
                         {customText || '...'}
                       </p>
@@ -659,15 +675,19 @@ export default function QuotePage() {
           <Slider label={t('slider.zoom')} unit="%" min={50} max={300} value={bg.zoom} onChange={(zoom) => setBg((b) => ({ ...b, zoom }))} />
           <Slider label={t('slider.x')} min={0} max={100} value={bg.x} onChange={(x) => setBg((b) => ({ ...b, x }))} />
           <Slider label={t('slider.y')} min={0} max={100} value={bg.y} onChange={(y) => setBg((b) => ({ ...b, y }))} />
-          <label className="flex items-center justify-between gap-2 text-sm">
-            <span>{t('field.bgColor')}</span>
-            <input type="color" value={fill} onChange={(e) => setFill(e.target.value)} />
-          </label>
+          <Slider label={t('slider.avatar')} unit="px" min={64} max={240} value={size.avatar} onChange={(avatar) => setSize((s) => ({ ...s, avatar }))} />
+          <Slider label={t('slider.avatarZoom')} unit="%" min={50} max={300} value={avatarZoom} onChange={setAvatarZoom} />
+        </Group>
+
+        <Group title={t('group.colors')}>
+          <ColorPicker label={t('field.bgColor')} value={fill} onChange={setFill} />
+          <ColorPicker label={t('field.avatarBg')} value={avatarBg} onChange={setAvatarBg} />
+          <ColorPicker label={t('field.borderColor')} value={borderColor} onChange={setBorderColor} />
+          <ColorPicker label={t('field.outlineColor')} value={outlineColor} onChange={setOutlineColor} />
         </Group>
 
         <Group title={t('group.size')}>
           <Slider label={t('slider.text')} unit="px" min={16} max={56} value={size.text} onChange={(text) => setSize((s) => ({ ...s, text }))} />
-          <Slider label={t('slider.avatar')} unit="px" min={64} max={240} value={size.avatar} onChange={(avatar) => setSize((s) => ({ ...s, avatar }))} />
           <Slider label={t('slider.time')} unit="px" min={12} max={30} value={size.time} onChange={(time) => setSize((s) => ({ ...s, time }))} />
           <Slider label={t('slider.box')} unit="%" min={40} max={100} value={boxOpacity} onChange={setBoxOpacity} />
         </Group>
