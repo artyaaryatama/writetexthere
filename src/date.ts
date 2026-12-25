@@ -1,11 +1,17 @@
 import type { Locale } from './i18n';
 
-/** Format tanggal + jam dalam WITA (Asia/Makassar). */
-export function formatDateWITA(iso: string, locale: Locale): string {
-  const date = new Date(iso);
-  if (isNaN(date.getTime())) return iso;
+/** Waktu perangkat sekarang dalam format input datetime-local (YYYY-MM-DDTHH:mm). */
+export function nowInputValue(): string {
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}
+
+/** Tampilkan persis jam yang diisi, tanpa konversi zona waktu. */
+export function formatCardTime(value: string, locale: Locale): string {
+  const date = new Date(`${value}Z`);
+  if (isNaN(date.getTime())) return value;
   return new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-US', {
-    timeZone: 'Asia/Makassar',
+    timeZone: 'UTC',
     day: 'numeric',
     month: 'short',
     year: 'numeric',

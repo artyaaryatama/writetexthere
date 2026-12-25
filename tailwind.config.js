@@ -13,6 +13,7 @@ export default {
         accent: { DEFAULT: token('accent'), foreground: token('accent-foreground') },
         primary: { DEFAULT: token('primary'), foreground: token('primary-foreground') },
         secondary: token('secondary'),
+        ring: token('ring'),
         muted: { DEFAULT: token('muted'), foreground: token('muted-foreground') },
       },
       fontFamily: { sans: token('font-sans'), mono: token('font-mono') },

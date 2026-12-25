@@ -1,13 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Check,
+  Globe,
   DownloadSimple,
   Image as ImageIcon,
   ArrowCounterClockwise,
 } from '@phosphor-icons/react';
 import { toast } from 'sonner';
 import { toPng } from 'html-to-image';
-import { formatDateWITA } from './date';
+import { formatCardTime, nowInputValue } from './date';
+import Footer from './Footer';
 import { useI18n } from './i18n';
 import { loadText, saveText } from './storage';
 
@@ -115,8 +117,8 @@ const chip = (active: boolean) => `${btn} ${active ? 'bg-accent text-accent-fore
 
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="border border-border p-4 space-y-3">
-      <h2 className="m-0 text-base font-bold text-accent">{title}</h2>
+    <section className="border border-border bg-card p-4 space-y-3">
+      <h2 className="m-0 text-base font-bold text-foreground">{title}</h2>
       {children}
     </section>
   );
@@ -136,7 +138,7 @@ function Slider(props: {
       <input
         type="range" min={props.min} max={props.max} value={props.value}
         onChange={(e) => props.onChange(Number(e.target.value))}
-        className="block w-full h-6 cursor-pointer accent-[#d5c8be]"
+        className="block w-full h-6 cursor-pointer accent-[#db2777]"
       />
     </label>
   );
@@ -185,9 +187,8 @@ export default function QuotePage() {
     }
   };
 
-  const [now, setNow] = useState('');
-  useEffect(() => setNow(new Date().toISOString()), []);
-  const timestamp = now;
+  // Waktu kartu bisa diubah; default-nya waktu perangkat saat halaman dibuka
+  const [time, setTime] = useState(nowInputValue);
 
   const [ratio, setRatio] = useState<keyof typeof RATIOS>('landscape');
   const [avatarLayout, setAvatarLayout] = useState<'top-right' | 'left-tall' | 'left-no-name' | 'right-tall' | 'top-center'>('top-right');
@@ -382,15 +383,19 @@ export default function QuotePage() {
       <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
       <input ref={avatarInputRef} type="file" accept="image/*" onChange={handleAvatarChange} className="hidden" />
 
-      <div className="w-full flex items-center justify-between gap-3 flex-wrap">
-        <div className="flex items-center gap-2">
-          <img src="/icon.png" alt="" className="w-8 h-8 border border-border" />
-          <h1 className="m-0 text-lg font-bold">writetexthere</h1>
-          <button type="button" onClick={() => setLocale(locale === 'en' ? 'id' : 'en')} title={t('nav.language')} className={`${btn} bg-card hover:bg-secondary`}>
-            {locale.toUpperCase()}
-          </button>
+      <header className="grid grid-cols-1 md:grid-cols-3 items-center gap-4">
+        <div className="md:col-span-2 flex items-center justify-center md:justify-start gap-3">
+          <img src="/icon.png" alt="Logo writetexthere" className="w-12 h-12 border border-border" />
+          <h1 className="m-0 text-2xl font-bold">writetexthere</h1>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <Footer />
+      </header>
+
+      <div className="w-full flex items-center justify-center md:justify-between gap-3 flex-wrap">
+        <button type="button" onClick={() => setLocale(locale === 'en' ? 'id' : 'en')} title={t('nav.language')} className={`${btn} bg-card hover:bg-secondary`}>
+          <Globe size={16} /> {locale.toUpperCase()}
+        </button>
+        <div className="flex flex-wrap justify-center gap-2">
           <button type="button" onClick={() => fileInputRef.current?.click()} className={`${btn} bg-card hover:bg-secondary`}>
             <ImageIcon size={16} /> [{t('btn.chooseBg')}]
           </button>
@@ -407,7 +412,7 @@ export default function QuotePage() {
               <ArrowCounterClockwise size={15} /> {t('btn.resetAvatar')}
             </button>
           )}
-          <button type="button" onClick={handleExportPNG} disabled={exporting} className={`${btn} bg-primary text-primary-foreground hover:bg-accent hover:text-accent-foreground disabled:opacity-50`}>
+          <button type="button" onClick={handleExportPNG} disabled={exporting} className={`${btn} bg-primary text-primary-foreground hover:brightness-125 disabled:opacity-50`}>
             <DownloadSimple size={16} weight="bold" />
             {exporting ? t('btn.exporting') : `[${t('btn.export')}]`}
           </button>
@@ -469,8 +474,8 @@ export default function QuotePage() {
                       <p style={{ margin: 0, fontSize: size.text, lineHeight: 1.3, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
                         {customText || '...'}
                       </p>
-                      {show.time && timestamp && (
-                        <span style={{ fontSize: size.time, color: '#cfcfcf' }}>{formatDateWITA(timestamp, locale)}</span>
+                      {show.time && time && (
+                        <span style={{ fontSize: size.time, color: '#cfcfcf' }}>{formatCardTime(time, locale)}</span>
                       )}
                     </div>
                   </>
@@ -492,8 +497,8 @@ export default function QuotePage() {
                         <p style={{ margin: 0, fontSize: size.text, lineHeight: 1.3, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
                           {customText || '...'}
                         </p>
-                        {show.time && timestamp && (
-                          <span style={{ fontSize: size.time, color: '#cfcfcf' }}>{formatDateWITA(timestamp, locale)}</span>
+                        {show.time && time && (
+                          <span style={{ fontSize: size.time, color: '#cfcfcf' }}>{formatCardTime(time, locale)}</span>
                         )}
                       </div>
                     </div>
@@ -510,8 +515,8 @@ export default function QuotePage() {
                       <p style={{ margin: 0, fontSize: size.text, lineHeight: 1.3, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
                         {customText || '...'}
                       </p>
-                      {show.time && timestamp && (
-                        <span style={{ fontSize: size.time, color: '#cfcfcf' }}>{formatDateWITA(timestamp, locale)}</span>
+                      {show.time && time && (
+                        <span style={{ fontSize: size.time, color: '#cfcfcf' }}>{formatCardTime(time, locale)}</span>
                       )}
                     </div>
                   </div>
@@ -529,8 +534,8 @@ export default function QuotePage() {
                         <p style={{ margin: 0, fontSize: size.text, lineHeight: 1.3, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
                           {customText || '...'}
                         </p>
-                        {show.time && timestamp && (
-                          <span style={{ fontSize: size.time, color: '#cfcfcf' }}>{formatDateWITA(timestamp, locale)}</span>
+                        {show.time && time && (
+                          <span style={{ fontSize: size.time, color: '#cfcfcf' }}>{formatCardTime(time, locale)}</span>
                         )}
                       </div>
                     </div>
@@ -556,8 +561,8 @@ export default function QuotePage() {
                       <p style={{ margin: 0, fontSize: size.text, lineHeight: 1.3, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
                         {customText || '...'}
                       </p>
-                      {show.time && timestamp && (
-                        <span style={{ fontSize: size.time, color: '#cfcfcf' }}>{formatDateWITA(timestamp, locale)}</span>
+                      {show.time && time && (
+                        <span style={{ fontSize: size.time, color: '#cfcfcf' }}>{formatCardTime(time, locale)}</span>
                       )}
                     </div>
                   </div>
@@ -576,7 +581,7 @@ export default function QuotePage() {
               maxLength={40}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="writetexthere"
-              className="w-full min-w-0 p-2.5 bg-background border border-border text-base text-foreground select-text focus:outline-none focus:border-accent"
+              className="w-full min-w-0 p-2.5 bg-background border border-border text-base text-foreground select-text focus:outline-none focus:border-ring"
             />
           </label>
           <label className="block space-y-1 text-sm">
@@ -586,9 +591,24 @@ export default function QuotePage() {
               onChange={(e) => setCustomText(e.target.value)}
               rows={4}
               placeholder={t('field.quotePlaceholder')}
-              className="w-full p-2.5 bg-background border border-border text-base text-foreground select-text focus:outline-none focus:border-accent resize-y"
+              className="w-full p-2.5 bg-background border border-border text-base text-foreground select-text focus:outline-none focus:border-ring resize-y"
             />
           </label>
+          <div className="space-y-1 text-sm">
+            <label htmlFor="card-time">{t('field.time')}</label>
+            <div className="flex flex-wrap gap-2">
+              <input
+                id="card-time"
+                type="datetime-local"
+                value={time}
+                onChange={(e) => setTime(e.target.value)}
+                className="flex-1 min-w-0 p-2 bg-background border border-border text-sm text-foreground select-text focus:outline-none focus:border-ring"
+              />
+              <button type="button" onClick={() => setTime(nowInputValue())} className={`${btn} bg-card hover:bg-secondary`}>
+                {t('btn.now')}
+              </button>
+            </div>
+          </div>
         </Group>
 
         <Group title={t('group.ratio')}>
@@ -616,10 +636,7 @@ export default function QuotePage() {
             {(['avatar', 'name', 'time'] as const).map((k) => (
               <button
                 key={k} type="button" aria-pressed={show[k]}
-                onClick={() => {
-                  if (k === 'time' && !show.time) setNow(new Date().toISOString());
-                  setShow((s) => ({ ...s, [k]: !s[k] }));
-                }}
+                onClick={() => setShow((s) => ({ ...s, [k]: !s[k] }))}
                 className={chip(show[k])}
               >
                 {show[k] && <Check size={16} weight="bold" />} {t(`show.${k}`)}
@@ -674,7 +691,7 @@ export default function QuotePage() {
               <button
                 type="button"
                 onClick={downloadExportedPng}
-                className="border border-border bg-primary px-3 py-2 text-xs font-bold text-primary-foreground hover:bg-accent hover:text-accent-foreground"
+                className="border border-border bg-primary px-3 py-2 text-xs font-bold text-primary-foreground hover:brightness-125"
               >
                 [{t('dialog.download')}]
               </button>
