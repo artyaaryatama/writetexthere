@@ -153,6 +153,7 @@ export default function QuotePage() {
   const avatarInputRef = useRef<HTMLInputElement | null>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
   const dragRef = useRef<{ x: number; y: number } | null>(null);
+  const avatarDragRef = useRef<{ x: number; y: number } | null>(null);
 
   const [customText, setCustomText] = useState('');
   const [username, setUsername] = useState(() => loadText('writetexthere_username'));
@@ -196,6 +197,7 @@ export default function QuotePage() {
   const [show, setShow] = useState({ avatar: true, name: true, time: true });
   const [size, setSize] = useState({ text: 28, avatar: 128, time: 18 });
   const [avatarZoom, setAvatarZoom] = useState(100);
+  const [avatarPos, setAvatarPos] = useState({ x: 50, y: 50 });
   const [bg, setBg] = useState({ zoom: 100, x: 50, y: 50 });
   const [fill, setFill] = useState('#000000');
   const [avatarBg, setAvatarBg] = useState('#000000');
@@ -243,6 +245,62 @@ export default function QuotePage() {
       x: Math.abs(W - imgW) < 1 ? b.x : clamp(b.x + (dx / (W - imgW)) * 100),
       y: Math.abs(H - imgH) < 1 ? b.y : clamp(b.y + (dy / (H - imgH)) * 100),
     }));
+  };
+
+  const handleAvatarDrag = (e: React.PointerEvent) => {
+    const last = avatarDragRef.current;
+    if (!last) return;
+    e.stopPropagation();
+    const dx = (e.clientX - last.x) / scale;
+    const dy = (e.clientY - last.y) / scale;
+    avatarDragRef.current = { x: e.clientX, y: e.clientY };
+    setAvatarPos((p) => ({
+      x: clamp(p.x - (dx / size.avatar) * 100),
+      y: clamp(p.y - (dy / size.avatar) * 100),
+    }));
+  };
+
+  const renderAvatar = (extraStyle: React.CSSProperties) => {
+    if (!show.avatar || !avatar) return null;
+    return (
+      <div
+        onPointerDown={(e) => {
+          e.stopPropagation();
+          avatarDragRef.current = { x: e.clientX, y: e.clientY };
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }}
+        onPointerMove={handleAvatarDrag}
+        onPointerUp={(e) => {
+          e.stopPropagation();
+          avatarDragRef.current = null;
+        }}
+        onPointerCancel={() => (avatarDragRef.current = null)}
+        style={{
+          ...boxStyle,
+          flexShrink: 0,
+          overflow: 'hidden',
+          background: avatarBg,
+          cursor: 'grab',
+          touchAction: 'none',
+          ...extraStyle,
+        }}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={avatar}
+          alt={author}
+          draggable={false}
+          style={{
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            objectPosition: `${avatarPos.x}% ${avatarPos.y}%`,
+            transform: `scale(${avatarZoom / 100})`,
+            transformOrigin: 'center center',
+          }}
+        />
+      </div>
+    );
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -474,12 +532,7 @@ export default function QuotePage() {
                           </div>
                         )}
                       </div>
-                      {show.avatar && avatar && (
-                        <div style={{ ...boxStyle, width: size.avatar, height: size.avatar, flexShrink: 0, overflow: 'hidden', background: avatarBg }}>
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={avatar} alt={author} draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${avatarZoom / 100})`, transformOrigin: 'center center' }} />
-                        </div>
-                      )}
+                      {renderAvatar({ width: size.avatar, height: size.avatar })}
                     </div>
                     <div style={{ ...boxStyle, background: `rgba(0,0,0,${boxOpacity / 100})`, minHeight: 112, padding: '14px 18px 10px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8 }}>
                       <p style={{ margin: 0, fontSize: size.text, lineHeight: 1.3, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
@@ -494,12 +547,7 @@ export default function QuotePage() {
 
                 {avatarLayout === 'left-tall' && (
                   <div style={{ display: 'flex', alignItems: 'stretch', gap: 12 }}>
-                    {show.avatar && avatar && (
-                      <div style={{ ...boxStyle, width: size.avatar, minHeight: size.avatar, flexShrink: 0, overflow: 'hidden', background: avatarBg }}>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={avatar} alt={author} draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${avatarZoom / 100})`, transformOrigin: 'center center' }} />
-                      </div>
-                    )}
+                    {renderAvatar({ width: size.avatar, minHeight: size.avatar })}
                     <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
                       {show.name && (
                         <div style={{ ...boxStyle, alignSelf: 'flex-start', maxWidth: '100%', background: `rgba(0,0,0,${boxOpacity / 100})`, padding: '6px 16px', fontSize: size.text, lineHeight: 1.2, overflowWrap: 'anywhere' }}>
@@ -554,23 +602,13 @@ export default function QuotePage() {
                         )}
                       </div>
                     </div>
-                    {show.avatar && avatar && (
-                      <div style={{ ...boxStyle, width: size.avatar, minHeight: size.avatar, flexShrink: 0, overflow: 'hidden', background: avatarBg }}>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={avatar} alt={author} draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${avatarZoom / 100})`, transformOrigin: 'center center' }} />
-                      </div>
-                    )}
+                    {renderAvatar({ width: size.avatar, minHeight: size.avatar })}
                   </div>
                 )}
 
                 {avatarLayout === 'top-center' && (
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
-                    {show.avatar && avatar && (
-                      <div style={{ ...boxStyle, width: size.avatar, height: size.avatar, borderRadius: '9999px', flexShrink: 0, overflow: 'hidden', background: avatarBg }}>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={avatar} alt={author} draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${avatarZoom / 100})`, transformOrigin: 'center center' }} />
-                      </div>
-                    )}
+                    {renderAvatar({ width: size.avatar, height: size.avatar, borderRadius: '9999px' })}
                     {show.name && (
                       <div style={{ ...boxStyle, maxWidth: '100%', background: `rgba(0,0,0,${boxOpacity / 100})`, padding: '6px 16px', fontSize: size.text, lineHeight: 1.2, overflowWrap: 'anywhere', textAlign: 'center' }}>
                         {author}
@@ -636,6 +674,21 @@ export default function QuotePage() {
           </div>
         </Group>
 
+        <Group title={t('group.show')}>
+          <div className="grid grid-cols-3 gap-2">
+            {(['avatar', 'name', 'time'] as const).map((k) => (
+              <button
+                key={k} type="button" aria-pressed={show[k]}
+                onClick={() => setShow((s) => ({ ...s, [k]: !s[k] }))}
+                className={chip(show[k])}
+              >
+                {show[k] && <Check size={16} weight="bold" />} {t(`show.${k}`)}
+              </button>
+            ))}
+          </div>
+          {show.avatar && !avatar && <p className="m-0 text-sm text-muted-foreground">{t('hint.noAvatar')}</p>}
+        </Group>
+
         <Group title={t('group.ratio')}>
           <div className="grid grid-cols-3 gap-2">
             {(Object.keys(RATIOS) as (keyof typeof RATIOS)[]).map((k) => (
@@ -656,27 +709,15 @@ export default function QuotePage() {
           </div>
         </Group>
 
-        <Group title={t('group.show')}>
-          <div className="grid grid-cols-3 gap-2">
-            {(['avatar', 'name', 'time'] as const).map((k) => (
-              <button
-                key={k} type="button" aria-pressed={show[k]}
-                onClick={() => setShow((s) => ({ ...s, [k]: !s[k] }))}
-                className={chip(show[k])}
-              >
-                {show[k] && <Check size={16} weight="bold" />} {t(`show.${k}`)}
-              </button>
-            ))}
-          </div>
-          {show.avatar && !avatar && <p className="m-0 text-sm text-muted-foreground">{t('hint.noAvatar')}</p>}
-        </Group>
-
         <Group title={t('group.background')}>
+          <p className="m-0 text-xs text-muted-foreground">{t('hint.imageFormats')}</p>
           <Slider label={t('slider.zoom')} unit="%" min={50} max={300} value={bg.zoom} onChange={(zoom) => setBg((b) => ({ ...b, zoom }))} />
           <Slider label={t('slider.x')} min={0} max={100} value={bg.x} onChange={(x) => setBg((b) => ({ ...b, x }))} />
           <Slider label={t('slider.y')} min={0} max={100} value={bg.y} onChange={(y) => setBg((b) => ({ ...b, y }))} />
           <Slider label={t('slider.avatar')} unit="px" min={64} max={240} value={size.avatar} onChange={(avatar) => setSize((s) => ({ ...s, avatar }))} />
           <Slider label={t('slider.avatarZoom')} unit="%" min={50} max={300} value={avatarZoom} onChange={setAvatarZoom} />
+          <Slider label={t('slider.avatarX')} min={0} max={100} value={avatarPos.x} onChange={(x) => setAvatarPos((p) => ({ ...p, x }))} />
+          <Slider label={t('slider.avatarY')} min={0} max={100} value={avatarPos.y} onChange={(y) => setAvatarPos((p) => ({ ...p, y }))} />
         </Group>
 
         <Group title={t('group.colors')}>
