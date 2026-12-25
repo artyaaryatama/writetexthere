@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Toaster } from 'sonner';
+import { Analytics } from '@vercel/analytics/react';
 import '@fontsource-variable/datatype';
 import './index.css';
 import { I18nProvider } from './i18n';
@@ -16,5 +17,6 @@ createRoot(document.getElementById('root')!).render(
       </div>
     </I18nProvider>
     <Toaster theme="dark" position="bottom-center" />
+    <Analytics />
   </StrictMode>,
 );
