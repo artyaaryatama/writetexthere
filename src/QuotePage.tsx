@@ -126,6 +126,17 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
 }
 const clamp = (n: number) => Math.min(100, Math.max(0, n));
 
+function hexToRgba(hex: string, alpha: number): string {
+  const clean = hex.replace('#', '');
+  if (clean.length !== 6) return `rgba(0,0,0,${alpha})`;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b)
+    ? `rgba(0,0,0,${alpha})`
+    : `rgba(${r},${g},${b},${alpha})`;
+}
+
 function Slider(props: {
   label: string; value: number; min: number; max: number; unit?: string;
   onChange: (v: number) => void;
@@ -201,10 +212,12 @@ export default function QuotePage() {
   const [bg, setBg] = useState({ zoom: 100, x: 50, y: 50 });
   const [fill, setFill] = useState('#000000');
   const [avatarBg, setAvatarBg] = useState('#000000');
+  const [dialogBg, setDialogBg] = useState('#000000');
   const [borderColor, setBorderColor] = useState('#ffffff');
   const [outlineColor, setOutlineColor] = useState('#000000');
   const [boxOpacity, setBoxOpacity] = useState(92);
   const boxStyle = { border: `3px solid ${borderColor}`, outline: `3px solid ${outlineColor}` };
+  const dialogBoxBg = hexToRgba(dialogBg, boxOpacity / 100);
   const [scale, setScale] = useState(1);
   const [natural, setNatural] = useState({ w: 0, h: 0 });
 
@@ -521,14 +534,14 @@ export default function QuotePage() {
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12, marginBottom: 10 }}>
                       <div style={{ minWidth: 0 }}>
                         {show.name && (
-                          <div style={{ ...boxStyle, background: `rgba(0,0,0,${boxOpacity / 100})`, padding: '6px 16px', fontSize: size.text, lineHeight: 1.2, overflowWrap: 'anywhere' }}>
+                          <div style={{ ...boxStyle, background: dialogBoxBg, padding: '6px 16px', fontSize: size.text, lineHeight: 1.2, overflowWrap: 'anywhere' }}>
                             {author}
                           </div>
                         )}
                       </div>
                       {renderAvatar({ width: size.avatar, height: size.avatar })}
                     </div>
-                    <div style={{ ...boxStyle, background: `rgba(0,0,0,${boxOpacity / 100})`, minHeight: 112, padding: '14px 18px 10px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8 }}>
+                    <div style={{ ...boxStyle, background: dialogBoxBg, minHeight: 112, padding: '14px 18px 10px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8 }}>
                       <p style={{ margin: 0, fontSize: size.text, lineHeight: 1.3, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
                         {customText || '...'}
                       </p>
@@ -544,11 +557,11 @@ export default function QuotePage() {
                     {renderAvatar({ width: size.avatar, minHeight: size.avatar })}
                     <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
                       {show.name && (
-                        <div style={{ ...boxStyle, alignSelf: 'flex-start', maxWidth: '100%', background: `rgba(0,0,0,${boxOpacity / 100})`, padding: '6px 16px', fontSize: size.text, lineHeight: 1.2, overflowWrap: 'anywhere' }}>
+                        <div style={{ ...boxStyle, alignSelf: 'flex-start', maxWidth: '100%', background: dialogBoxBg, padding: '6px 16px', fontSize: size.text, lineHeight: 1.2, overflowWrap: 'anywhere' }}>
                           {author}
                         </div>
                       )}
-                      <div style={{ ...boxStyle, flex: 1, background: `rgba(0,0,0,${boxOpacity / 100})`, minHeight: 112, padding: '14px 18px 10px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8 }}>
+                      <div style={{ ...boxStyle, flex: 1, background: dialogBoxBg, minHeight: 112, padding: '14px 18px 10px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8 }}>
                         <p style={{ margin: 0, fontSize: size.text, lineHeight: 1.3, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
                           {customText || '...'}
                         </p>
@@ -568,7 +581,7 @@ export default function QuotePage() {
                         <img src={avatar} alt={author} draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${avatarZoom / 100})`, transformOrigin: 'center center' }} />
                       </div>
                     )}
-                    <div style={{ ...boxStyle, flex: 1, minWidth: 0, background: `rgba(0,0,0,${boxOpacity / 100})`, minHeight: 112, padding: '14px 18px 10px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8 }}>
+                    <div style={{ ...boxStyle, flex: 1, minWidth: 0, background: dialogBoxBg, minHeight: 112, padding: '14px 18px 10px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8 }}>
                       <p style={{ margin: 0, fontSize: size.text, lineHeight: 1.3, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
                         {customText || '...'}
                       </p>
@@ -583,11 +596,11 @@ export default function QuotePage() {
                   <div style={{ display: 'flex', alignItems: 'stretch', gap: 12 }}>
                     <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
                       {show.name && (
-                        <div style={{ ...boxStyle, alignSelf: 'flex-start', maxWidth: '100%', background: `rgba(0,0,0,${boxOpacity / 100})`, padding: '6px 16px', fontSize: size.text, lineHeight: 1.2, overflowWrap: 'anywhere' }}>
+                        <div style={{ ...boxStyle, alignSelf: 'flex-start', maxWidth: '100%', background: dialogBoxBg, padding: '6px 16px', fontSize: size.text, lineHeight: 1.2, overflowWrap: 'anywhere' }}>
                           {author}
                         </div>
                       )}
-                      <div style={{ ...boxStyle, flex: 1, background: `rgba(0,0,0,${boxOpacity / 100})`, minHeight: 112, padding: '14px 18px 10px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8 }}>
+                      <div style={{ ...boxStyle, flex: 1, background: dialogBoxBg, minHeight: 112, padding: '14px 18px 10px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8 }}>
                         <p style={{ margin: 0, fontSize: size.text, lineHeight: 1.3, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
                           {customText || '...'}
                         </p>
@@ -604,11 +617,11 @@ export default function QuotePage() {
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
                     {renderAvatar({ width: size.avatar, height: size.avatar, borderRadius: '9999px' })}
                     {show.name && (
-                      <div style={{ ...boxStyle, maxWidth: '100%', background: `rgba(0,0,0,${boxOpacity / 100})`, padding: '6px 16px', fontSize: size.text, lineHeight: 1.2, overflowWrap: 'anywhere', textAlign: 'center' }}>
+                      <div style={{ ...boxStyle, maxWidth: '100%', background: dialogBoxBg, padding: '6px 16px', fontSize: size.text, lineHeight: 1.2, overflowWrap: 'anywhere', textAlign: 'center' }}>
                         {author}
                       </div>
                     )}
-                    <div style={{ ...boxStyle, width: '100%', background: `rgba(0,0,0,${boxOpacity / 100})`, minHeight: 112, padding: '14px 18px 10px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8 }}>
+                    <div style={{ ...boxStyle, width: '100%', background: dialogBoxBg, minHeight: 112, padding: '14px 18px 10px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8 }}>
                       <p style={{ margin: 0, fontSize: size.text, lineHeight: 1.3, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
                         {customText || '...'}
                       </p>
@@ -718,6 +731,7 @@ export default function QuotePage() {
         <Group title={t('group.colors')}>
           <ColorPicker label={t('field.bgColor')} value={fill} onChange={setFill} />
           <ColorPicker label={t('field.avatarBg')} value={avatarBg} onChange={setAvatarBg} />
+          <ColorPicker label={t('field.dialogBg')} value={dialogBg} onChange={setDialogBg} />
           <ColorPicker label={t('field.outlineColor')} value={outlineColor} onChange={setOutlineColor} />
           <ColorPicker label={t('field.borderColor')} value={borderColor} onChange={setBorderColor} />
         </Group>
