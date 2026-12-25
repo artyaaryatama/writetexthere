@@ -7,25 +7,19 @@
   --background: #000000;
   --card: #000000;
   --foreground: #ebe3d7;
-  --border: #2c2c2c;
+  --border: #3d3d3d;
   --accent: #d5c8be;
   --accent-foreground: #363636;
   --primary: #363636;
   --primary-foreground: #d5c8be;
   --secondary: #222222;
   --muted: #1c1c1c;
-  --muted-foreground: #908a81;
+  --muted-foreground: #b5aea3;
   --radius: 0px;
   --font-sans: 'Datatype Variable', monospace;
   --font-mono: 'Datatype Variable', monospace;
 }
 
-/* Desktop: scale the whole UI up (everything is rem-based). Tune this one number. */
-@media (min-width: 1024px) {
-  html {
-    font-size: 110%;
-  }
-}
 
 * {
   box-sizing: border-box;
@@ -36,16 +30,17 @@ body {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), monospace;
-  font-size: 1.05rem;
-  line-height: 1.35;
+  font-size: 1rem;
+  line-height: 1.5;
   min-height: 100vh;
   margin: 0;
   padding: 0;
   overflow-x: hidden;
-  -webkit-font-smoothing: none;
+  -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   image-rendering: pixelated;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.05em;
+  word-spacing: 0.1em;
   position: relative;
 }
 
@@ -110,13 +105,6 @@ a, button, input, textarea, select {
 }
 
 
-/* Slightly smaller base font size on wider screens */
-@media (min-width: 768px) {
-  html {
-    font-size: 14px;
-  }
-}
-
 /* Compact Sonner toast & mobile-top / desktop-bottom positioning */
 [data-sonner-toaster] [data-sonner-toast] {
   padding: 6px 12px !important;
@@ -140,3 +128,7 @@ a, button, input, textarea, select {
 /* Di layar kecil, wadah toast membentang setinggi layar dan menghalangi ketukan */
 [data-sonner-toaster] { pointer-events: none; }
 [data-sonner-toast] { pointer-events: auto; }
+
+/* Toast custom (loading ekspor): tanpa prefix '> ' */
+[data-sonner-toast][data-styled='false'] [data-title]::before { content: none; }
+[data-sonner-toast] { background-color: var(--card) !important; }

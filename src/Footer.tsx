@@ -13,12 +13,9 @@ function Ext({ href, children }: { href: string; children: string }) {
 export default function Footer() {
   const { t } = useI18n();
   return (
-    <footer className="border-t border-border py-4 space-y-2 text-xs text-muted-foreground text-center">
+    <footer className="py-6 space-y-2 text-sm sm:text-base leading-relaxed text-muted-foreground text-center">
       <p>
         {t('footer.about')} {t('footer.feedback')} <Ext href="https://tally.so/r/KpMjNX">{t('footer.share')}</Ext>.
-      </p>
-      <p>
-        {t('footer.developed')} <Ext href="https://x.com/mikaerins">mikaerins</Ext> ({t('footer.formerly')})
       </p>
       <p>
         {t('footer.icons')} <Ext href="https://phosphoricons.com/">Phosphor Icons</Ext>

@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  Copy,
   Check,
   DownloadSimple,
   Image as ImageIcon,
@@ -111,7 +110,17 @@ const RATIOS = {
 
 const BOX = { border: '3px solid #fff', outline: '3px solid #000' } as const;
 const btn =
-  'inline-flex items-center gap-1.5 px-3 py-1.5 border border-border text-xs sm:text-sm font-bold transition-none';
+  'inline-flex items-center justify-center gap-2 px-3 py-2 border border-border text-sm font-bold transition-none';
+const chip = (active: boolean) => `${btn} ${active ? 'bg-accent text-accent-foreground' : 'bg-card hover:bg-secondary'}`;
+
+function Group({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="border border-border p-4 space-y-3">
+      <h2 className="m-0 text-base font-bold text-accent">{title}</h2>
+      {children}
+    </section>
+  );
+}
 const clamp = (n: number) => Math.min(100, Math.max(0, n));
 
 function Slider(props: {
@@ -119,14 +128,16 @@ function Slider(props: {
   onChange: (v: number) => void;
 }) {
   return (
-    <label className="flex items-center gap-2 text-xs">
-      <span className="w-24 shrink-0">{props.label}</span>
+    <label className="block space-y-1 text-sm">
+      <span className="flex justify-between gap-2">
+        <span>{props.label}</span>
+        <span className="text-muted-foreground">{Math.round(props.value)}{props.unit}</span>
+      </span>
       <input
         type="range" min={props.min} max={props.max} value={props.value}
         onChange={(e) => props.onChange(Number(e.target.value))}
-        className="flex-1 min-w-0"
+        className="block w-full h-6 cursor-pointer accent-[#d5c8be]"
       />
-      <span className="w-12 text-right">{Math.round(props.value)}{props.unit}</span>
     </label>
   );
 }
@@ -142,11 +153,8 @@ export default function QuotePage() {
 
   const [customText, setCustomText] = useState('');
   const [username, setUsername] = useState(() => loadText('writetexthere_username'));
-  const [userHandle, setUserHandle] = useState(() => loadText('writetexthere_handle'));
   useEffect(() => saveText('writetexthere_username', username), [username]);
-  useEffect(() => saveText('writetexthere_handle', userHandle), [userHandle]);
   const author = username.trim() || 'writetexthere';
-  const handle = userHandle.trim() ? `@${userHandle.trim().replace(/^@+/, '')}` : '';
 
   // Gambar hanya disimpan di memori, hilang saat halaman dimuat ulang
   const [avatar, setAvatar] = useState('');
@@ -193,7 +201,6 @@ export default function QuotePage() {
 
   const [bgSrc, setBgSrc] = useState<string>('/vcat.jpg');
   const [isCustomBg, setIsCustomBg] = useState(false);
-  const [copied, setCopied] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [exportedPng, setExportedPng] = useState<string | null>(null);
 
@@ -203,7 +210,7 @@ export default function QuotePage() {
   useEffect(() => {
     const el = frameRef.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => setScale(Math.min(el.clientWidth / W, (window.innerHeight * 0.85) / H)));
+    const ro = new ResizeObserver(() => setScale(Math.min(el.clientWidth / W, (window.innerHeight * 0.7) / H)));
     ro.observe(el);
     return () => ro.disconnect();
   }, [W, H]);
@@ -256,18 +263,22 @@ export default function QuotePage() {
     setIsCustomBg(false);
   };
 
-  const handleCopy = () => {
-    const shareText = `"${customText}"\n— ${author}${handle ? ` (${handle})` : ''}`;
-    navigator.clipboard.writeText(shareText);
-    setCopied(true);
-    toast.success(t('toast.textCopied'));
-    setTimeout(() => setCopied(false), 2500);
-  };
-
   // High-resolution PNG Exporter via DOM capture (§9, §14b)
   const handleExportPNG = async () => {
     if (!cardRef.current) return;
     setExporting(true);
+    const loadingToast = toast.custom(
+      () => (
+        <div className="flex items-center gap-3 text-sm">
+          <img src="/nyan.gif" alt="" className="h-12 w-auto" />
+          wait a sec nyaa~
+        </div>
+      ),
+      { duration: Infinity },
+    );
+    // Beri waktu toast tampil sebelum proses capture yang berat
+    const minDelay = new Promise((resolve) => setTimeout(resolve, 1500));
+    await new Promise((resolve) => setTimeout(resolve, 300));
 
     try {
       // 1. Ensure fonts are fully loaded
@@ -292,10 +303,12 @@ export default function QuotePage() {
       const exportCard = card.cloneNode(true) as HTMLDivElement;
       const surfacePadding = 0;
 
-      exportSurface.style.position = 'fixed';
-      exportSurface.style.left = '0';
-      exportSurface.style.top = '0';
-      exportSurface.style.zIndex = '-1';
+      // Host di luar layar supaya clone tidak terlihat di belakang navbar
+      const exportHost = document.createElement('div');
+      exportHost.style.position = 'fixed';
+      exportHost.style.left = '-10000px';
+      exportHost.style.top = '0';
+      exportSurface.style.position = 'relative';
       exportSurface.style.width = `${Math.ceil(width) + surfacePadding * 2}px`;
       exportSurface.style.height = `${Math.ceil(height) + surfacePadding * 2}px`;
       exportSurface.style.padding = `${surfacePadding}px`;
@@ -308,7 +321,8 @@ export default function QuotePage() {
       exportCard.style.boxSizing = 'border-box';
       exportCard.style.flex = 'none';
       exportSurface.appendChild(exportCard);
-      document.body.appendChild(exportSurface);
+      exportHost.appendChild(exportSurface);
+      document.body.appendChild(exportHost);
 
       try {
         // 4. Bake theme colors down to plain rgb() on the clone only
@@ -321,15 +335,17 @@ export default function QuotePage() {
           height: exportSurface.offsetHeight,
           backgroundColor: '#000000',
         });
+        await minDelay;
         setExportedPng(dataUrl);
         toast.success(t('toast.exported'));
       } finally {
-        document.body.removeChild(exportSurface);
+        document.body.removeChild(exportHost);
       }
     } catch (err: any) {
       console.error('PNG export error:', err);
       toast.error(err.message || t('toast.exportFailed'));
     } finally {
+      toast.dismiss(loadingToast);
       setExporting(false);
     }
   };
@@ -362,14 +378,14 @@ export default function QuotePage() {
   };
 
   return (
-    <div className="ml-[calc(50%-50vw)] w-screen min-h-screen flex flex-col p-3 sm:p-6 gap-3 font-mono select-none">
+    <div className="w-full min-h-screen flex flex-col py-4 sm:py-6 gap-4 font-mono select-none">
       <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
       <input ref={avatarInputRef} type="file" accept="image/*" onChange={handleAvatarChange} className="hidden" />
 
-      <div className="w-full flex items-start justify-between gap-2 flex-wrap">
+      <div className="w-full flex items-center justify-between gap-3 flex-wrap">
         <div className="flex items-center gap-2">
           <img src="/icon.png" alt="" className="w-8 h-8 border border-border" />
-          <h1 className="m-0 text-base font-bold">writetexthere</h1>
+          <h1 className="m-0 text-lg font-bold">writetexthere</h1>
           <button type="button" onClick={() => setLocale(locale === 'en' ? 'id' : 'en')} title={t('nav.language')} className={`${btn} bg-card hover:bg-secondary`}>
             {locale.toUpperCase()}
           </button>
@@ -391,10 +407,6 @@ export default function QuotePage() {
               <ArrowCounterClockwise size={15} /> {t('btn.resetAvatar')}
             </button>
           )}
-          <button type="button" onClick={handleCopy} className={`${btn} bg-card hover:bg-secondary`}>
-            {copied ? <Check size={16} weight="bold" /> : <Copy size={16} />}
-            [{copied ? t('btn.copied') : t('btn.copyText')}]
-          </button>
           <button type="button" onClick={handleExportPNG} disabled={exporting} className={`${btn} bg-primary text-primary-foreground hover:bg-accent hover:text-accent-foreground disabled:opacity-50`}>
             <DownloadSimple size={16} weight="bold" />
             {exporting ? t('btn.exporting') : `[${t('btn.export')}]`}
@@ -402,7 +414,7 @@ export default function QuotePage() {
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px] items-start">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px] items-start">
       {/* Preview */}
       <div ref={frameRef} className="w-full min-w-0 flex justify-center lg:sticky lg:top-3">
         <div style={{ width: W * scale, height: H * scale, overflow: 'hidden' }}>
@@ -420,6 +432,7 @@ export default function QuotePage() {
                 width: W, height: H, position: 'relative', overflow: 'hidden',
                 background: fill, cursor: 'grab', touchAction: 'none',
                 fontFamily: 'var(--font-sans), monospace',
+                letterSpacing: '0.02em', lineHeight: 1.35,
               }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -554,92 +567,84 @@ export default function QuotePage() {
           </div>
         </div>
       </div>
-      <div className="w-full min-w-0 space-y-3">
-      <div className="grid gap-2 sm:grid-cols-2">
-        {([
-          ['username', t('field.username'), username, setUsername],
-          ['handle', t('field.handle'), userHandle, setUserHandle],
-        ] as const).map(([id, label, value, set]) => (
-          <label key={id} className="flex min-w-0 flex-col gap-1 text-xs">
-            {label}
+      <div className="w-full min-w-0 space-y-4">
+        <Group title={t('group.content')}>
+          <label className="block space-y-1 text-sm">
+            <span>{t('field.username')}</span>
             <input
-              value={value}
+              value={username}
               maxLength={40}
-              onChange={(e) => set(e.target.value)}
-              placeholder={id === 'handle' ? '@username' : 'writetexthere'}
-              className="w-full min-w-0 p-2 bg-background border border-border text-sm text-foreground select-text focus:outline-none focus:border-accent"
+              onChange={(e) => setUsername(e.target.value)}
+              placeholder="writetexthere"
+              className="w-full min-w-0 p-2.5 bg-background border border-border text-base text-foreground select-text focus:outline-none focus:border-accent"
             />
           </label>
-        ))}
-      </div>
-      <textarea
-        value={customText}
-        onChange={(e) => setCustomText(e.target.value)}
-        rows={5}
-        placeholder={t('field.quotePlaceholder')}
-        aria-label={t('field.quote')}
-        className="w-full p-2.5 bg-background border border-border text-sm text-foreground focus:outline-none focus:border-accent resize-y"
-      />
+          <label className="block space-y-1 text-sm">
+            <span>{t('field.quote')}</span>
+            <textarea
+              value={customText}
+              onChange={(e) => setCustomText(e.target.value)}
+              rows={4}
+              placeholder={t('field.quotePlaceholder')}
+              className="w-full p-2.5 bg-background border border-border text-base text-foreground select-text focus:outline-none focus:border-accent resize-y"
+            />
+          </label>
+        </Group>
 
-      {/* Pengaturan */}
-      <div className="w-full border border-border bg-card p-3 space-y-3">
-        <div className="flex flex-wrap gap-2">
-          {(Object.keys(RATIOS) as (keyof typeof RATIOS)[]).map((k) => (
-            <button key={k} type="button" aria-pressed={ratio === k} onClick={() => setRatio(k)} className={`${btn} ${ratio === k ? 'bg-accent text-accent-foreground' : 'bg-card'}`}>
-              {t(`ratio.${k}`)}
-            </button>
-          ))}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {(
-            [
-              ['top-right', t('layout.top-right')],
-              ['left-tall', t('layout.left-tall')],
-              ['left-no-name', t('layout.left-no-name')],
-              ['right-tall', t('layout.right-tall')],
-              ['top-center', t('layout.top-center')],
-            ] as const
-          ).map(([k, label]) => (
-            <button
-              key={k}
-              type="button"
-              aria-pressed={avatarLayout === k}
-              onClick={() => setAvatarLayout(k)}
-              className={`${btn} ${avatarLayout === k ? 'bg-accent text-accent-foreground' : 'bg-card'}`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {([['avatar', t('show.avatar')], ['name', t('show.name')], ['time', t('show.time')]] as const).map(([k, label]) => (
-            <button
-              key={k} type="button" aria-pressed={show[k]}
-              onClick={() => {
-                if (k === 'time' && !show.time) setNow(new Date().toISOString());
-                setShow((s) => ({ ...s, [k]: !s[k] }));
-              }}
-              className={`${btn} ${show[k] ? 'bg-accent text-accent-foreground' : 'bg-card'}`}
-            >
-              {show[k] && <Check size={14} weight="bold" />} {label}
-            </button>
-          ))}
-        </div>
-        {show.avatar && !avatar && <p className="text-xs text-muted-foreground">{t('hint.noAvatar')}</p>}
+        <Group title={t('group.ratio')}>
+          <div className="grid grid-cols-3 gap-2">
+            {(Object.keys(RATIOS) as (keyof typeof RATIOS)[]).map((k) => (
+              <button key={k} type="button" aria-pressed={ratio === k} onClick={() => setRatio(k)} className={chip(ratio === k)}>
+                {t(`ratio.${k}`)}
+              </button>
+            ))}
+          </div>
+        </Group>
 
-        <Slider label={t('slider.zoom')} unit="%" min={50} max={300} value={bg.zoom} onChange={(zoom) => setBg((b) => ({ ...b, zoom }))} />
-        <Slider label={t('slider.x')} min={0} max={100} value={bg.x} onChange={(x) => setBg((b) => ({ ...b, x }))} />
-        <Slider label={t('slider.y')} min={0} max={100} value={bg.y} onChange={(y) => setBg((b) => ({ ...b, y }))} />
-        <Slider label={t('slider.text')} unit="px" min={16} max={56} value={size.text} onChange={(text) => setSize((s) => ({ ...s, text }))} />
-        <Slider label={t('slider.avatar')} unit="px" min={64} max={240} value={size.avatar} onChange={(avatar) => setSize((s) => ({ ...s, avatar }))} />
-        <Slider label={t('slider.time')} unit="px" min={12} max={30} value={size.time} onChange={(time) => setSize((s) => ({ ...s, time }))} />
-        <Slider label={t('slider.box')} unit="%" min={40} max={100} value={boxOpacity} onChange={setBoxOpacity} />
-        <label className="flex items-center gap-2 text-xs">
-          <span className="w-24">{t('field.bgColor')}</span>
-          <input type="color" value={fill} onChange={(e) => setFill(e.target.value)} />
-        </label>
-      </div>
+        <Group title={t('group.layout')}>
+          <div className="grid grid-cols-2 gap-2">
+            {(['top-right', 'top-center', 'left-tall', 'right-tall', 'left-no-name'] as const).map((k) => (
+              <button key={k} type="button" aria-pressed={avatarLayout === k} onClick={() => setAvatarLayout(k)} className={chip(avatarLayout === k)}>
+                {t(`layout.${k}`)}
+              </button>
+            ))}
+          </div>
+        </Group>
 
+        <Group title={t('group.show')}>
+          <div className="grid grid-cols-3 gap-2">
+            {(['avatar', 'name', 'time'] as const).map((k) => (
+              <button
+                key={k} type="button" aria-pressed={show[k]}
+                onClick={() => {
+                  if (k === 'time' && !show.time) setNow(new Date().toISOString());
+                  setShow((s) => ({ ...s, [k]: !s[k] }));
+                }}
+                className={chip(show[k])}
+              >
+                {show[k] && <Check size={16} weight="bold" />} {t(`show.${k}`)}
+              </button>
+            ))}
+          </div>
+          {show.avatar && !avatar && <p className="m-0 text-sm text-muted-foreground">{t('hint.noAvatar')}</p>}
+        </Group>
+
+        <Group title={t('group.background')}>
+          <Slider label={t('slider.zoom')} unit="%" min={50} max={300} value={bg.zoom} onChange={(zoom) => setBg((b) => ({ ...b, zoom }))} />
+          <Slider label={t('slider.x')} min={0} max={100} value={bg.x} onChange={(x) => setBg((b) => ({ ...b, x }))} />
+          <Slider label={t('slider.y')} min={0} max={100} value={bg.y} onChange={(y) => setBg((b) => ({ ...b, y }))} />
+          <label className="flex items-center justify-between gap-2 text-sm">
+            <span>{t('field.bgColor')}</span>
+            <input type="color" value={fill} onChange={(e) => setFill(e.target.value)} />
+          </label>
+        </Group>
+
+        <Group title={t('group.size')}>
+          <Slider label={t('slider.text')} unit="px" min={16} max={56} value={size.text} onChange={(text) => setSize((s) => ({ ...s, text }))} />
+          <Slider label={t('slider.avatar')} unit="px" min={64} max={240} value={size.avatar} onChange={(avatar) => setSize((s) => ({ ...s, avatar }))} />
+          <Slider label={t('slider.time')} unit="px" min={12} max={30} value={size.time} onChange={(time) => setSize((s) => ({ ...s, time }))} />
+          <Slider label={t('slider.box')} unit="%" min={40} max={100} value={boxOpacity} onChange={setBoxOpacity} />
+        </Group>
       </div>
       </div>
 

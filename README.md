@@ -8,4 +8,4 @@ bun dev        # http://localhost:5173
 bun run build  # output in dist/
 ```
 
-Stored in localStorage: username, handle, language. Avatar and background images stay in memory only.
+Stored in localStorage: username, language. Avatar and background images stay in memory only.
