@@ -1,0 +1,17 @@
+{
+  "name": "writetexthere",
+  "short_name": "writetexthere",
+  "description": "Make quote cards and export them as PNG.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#221d27",
+  "theme_color": "#221d27",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

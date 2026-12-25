@@ -169,7 +169,7 @@ export default function QuotePage() {
   const [customText, setCustomText] = useState('');
   const [username, setUsername] = useState(() => loadText('writetexthere_username'));
   useEffect(() => saveText('writetexthere_username', username), [username]);
-  const author = username.trim() || 'writetexthere';
+  const author = username.trim() || 'Your Name';
 
   // Gambar hanya disimpan di memori, hilang saat halaman dimuat ulang
   const [avatar, setAvatar] = useState('');
@@ -338,6 +338,22 @@ export default function QuotePage() {
     setBgSrc('/vcat.jpg');
     setBg({ zoom: 100, x: 50, y: 50 });
     setIsCustomBg(false);
+  };
+
+  const handleResetStyle = () => {
+    setShow({ avatar: true, name: true, time: true });
+    setRatio('landscape');
+    setAvatarLayout('top-right');
+    setSize({ text: 28, avatar: 128, time: 18 });
+    setAvatarZoom(100);
+    setAvatarPos({ x: 50, y: 50 });
+    setBg({ zoom: 100, x: 50, y: 50 });
+    setFill('#000000');
+    setAvatarBg('#000000');
+    setDialogBg('#000000');
+    setBorderColor('#ffffff');
+    setOutlineColor('#000000');
+    setBoxOpacity(92);
   };
 
   // High-resolution PNG Exporter via DOM capture (§9, §14b)
@@ -638,7 +654,10 @@ export default function QuotePage() {
       </div>
       {exportButton('w-full lg:hidden')}
       </div>
-      <div className="order-last lg:order-none">
+      <div className="order-last lg:order-none flex flex-col gap-4">
+        <button type="button" onClick={handleResetStyle} className={`${btn} w-full lg:hidden bg-card hover:bg-secondary`}>
+          <ArrowCounterClockwise size={15} /> {t('btn.resetStyle')}
+        </button>
         <Footer />
       </div>
       </div>
@@ -650,7 +669,7 @@ export default function QuotePage() {
               value={username}
               maxLength={40}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="writetexthere"
+              placeholder="Your Name"
               className="w-full min-w-0 p-2.5 bg-background border border-border text-base text-foreground select-text focus:outline-none focus:border-ring"
             />
           </label>
@@ -715,6 +734,10 @@ export default function QuotePage() {
             ))}
           </div>
         </Group>
+
+        <button type="button" onClick={handleResetStyle} className={`${btn} w-full max-lg:!hidden mb-3 bg-card hover:bg-secondary`}>
+          <ArrowCounterClockwise size={15} /> {t('btn.resetStyle')}
+        </button>
 
         <Group title={t('group.background')}>
           <p className="m-0 text-xs text-muted-foreground">{t('hint.imageFormats')}</p>
