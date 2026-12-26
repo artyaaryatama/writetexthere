@@ -267,13 +267,15 @@ export default function QuotePage() {
     const dx = (e.clientX - last.x) / scale;
     const dy = (e.clientY - last.y) / scale;
     avatarDragRef.current = { x: e.clientX, y: e.clientY };
+    const { clientWidth: width, clientHeight: height } = e.currentTarget;
     setAvatarPos((p) => ({
-      x: clamp(p.x + (dx / size.avatar) * 100),
-      y: clamp(p.y + (dy / size.avatar) * 100),
+      x: clamp(p.x + (dx / width) * 100),
+      y: clamp(p.y + (dy / height) * 100),
     }));
   };
 
-  const renderAvatar = (extraStyle: React.CSSProperties) => {
+  // Tinggi avatar ikut rasio asli gambar; cuma versi bulat yang di-crop
+  const renderAvatar = (extraStyle: React.CSSProperties, round = false) => {
     if (!show.avatar || !avatar) return null;
     return (
       <div
@@ -291,6 +293,7 @@ export default function QuotePage() {
         style={{
           ...boxStyle,
           flexShrink: 0,
+          alignSelf: round ? undefined : 'flex-end',
           overflow: 'hidden',
           background: avatarBg,
           cursor: 'grab',
@@ -304,9 +307,10 @@ export default function QuotePage() {
           alt={author}
           draggable={false}
           style={{
+            display: 'block',
             width: '100%',
-            height: '100%',
-            objectFit: 'cover',
+            height: round ? '100%' : 'auto',
+            objectFit: round ? 'cover' : undefined,
             transform: `translate(${avatarPos.x - 50}%, ${avatarPos.y - 50}%) scale(${avatarZoom / 100})`,
             transformOrigin: 'center center',
           }}
@@ -555,7 +559,7 @@ export default function QuotePage() {
                           </div>
                         )}
                       </div>
-                      {renderAvatar({ width: size.avatar, height: size.avatar })}
+                      {renderAvatar({ width: size.avatar })}
                     </div>
                     <div style={{ ...boxStyle, background: dialogBoxBg, minHeight: 112, padding: '14px 18px 10px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8 }}>
                       <p style={{ margin: 0, fontSize: size.text, lineHeight: 1.3, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
@@ -570,7 +574,7 @@ export default function QuotePage() {
 
                 {avatarLayout === 'left-tall' && (
                   <div style={{ display: 'flex', alignItems: 'stretch', gap: 12 }}>
-                    {renderAvatar({ width: size.avatar, minHeight: size.avatar })}
+                    {renderAvatar({ width: size.avatar })}
                     <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
                       {show.name && (
                         <div style={{ ...boxStyle, alignSelf: 'flex-start', maxWidth: '100%', background: dialogBoxBg, padding: '6px 16px', fontSize: size.text, lineHeight: 1.2, overflowWrap: 'anywhere' }}>
@@ -591,12 +595,7 @@ export default function QuotePage() {
 
                 {avatarLayout === 'left-no-name' && (
                   <div style={{ display: 'flex', alignItems: 'flex-end', gap: 12 }}>
-                    {show.avatar && avatar && (
-                      <div style={{ ...boxStyle, width: size.avatar, height: size.avatar, flexShrink: 0, overflow: 'hidden', background: avatarBg }}>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={avatar} alt={author} draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${avatarZoom / 100})`, transformOrigin: 'center center' }} />
-                      </div>
-                    )}
+                    {renderAvatar({ width: size.avatar })}
                     <div style={{ ...boxStyle, flex: 1, minWidth: 0, background: dialogBoxBg, minHeight: 112, padding: '14px 18px 10px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8 }}>
                       <p style={{ margin: 0, fontSize: size.text, lineHeight: 1.3, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
                         {customText || '...'}
@@ -625,13 +624,13 @@ export default function QuotePage() {
                         )}
                       </div>
                     </div>
-                    {renderAvatar({ width: size.avatar, minHeight: size.avatar })}
+                    {renderAvatar({ width: size.avatar })}
                   </div>
                 )}
 
                 {avatarLayout === 'top-center' && (
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
-                    {renderAvatar({ width: size.avatar, height: size.avatar, borderRadius: '9999px' })}
+                    {renderAvatar({ width: size.avatar, height: size.avatar, borderRadius: '9999px' }, true)}
                     {show.name && (
                       <div style={{ ...boxStyle, maxWidth: '100%', background: dialogBoxBg, padding: '6px 16px', fontSize: size.text, lineHeight: 1.2, overflowWrap: 'anywhere', textAlign: 'center' }}>
                         {author}
